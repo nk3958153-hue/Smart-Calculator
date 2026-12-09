@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Calculator</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #10131c;
+    font-family: Arial, sans-serif;
+}
+.calculator {
+    width: 340px;
+    padding: 22px;
+    background: #1c2230;
+    border-radius: 22px;
+    box-shadow: 0 15px 40px #0008;
+}
+h2 {
+    color: white;
+    text-align: center;
+}
+#display {
+    width: 100%;
+    height: 75px;
+    margin-bottom: 18px;
+    border: none;
+    outline: none;
+    border-radius: 12px;
+    background: #101722;
+    color: white;
+    font-size: 32px;
+    text-align: right;
+    padding: 12px;
+}
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+button {
+    height: 60px;
+    border: none;
+    border-radius: 12px;
+    background: #30394b;
+    color: white;
+    font-size: 21px;
+    cursor: pointer;
+}
+button:active { transform: scale(.94); }
+.operator { background: #465b9b; }
+.clear { background: #c34d58; }
+.equal {
+    background: #13a887;
+    grid-column: span 2;
+}
+</style>
+</head>
+<body>
+<div class="calculator">
+<h2>SMART CALCULATOR</h2>
+<input id="display" readonly value="0">
+<div class="buttons">
+<button class="clear" onclick="clearDisplay()">C</button>
+<button onclick="del()">DEL</button>
+<button class="operator" onclick="press('%')">%</button>
+<button class="operator" onclick="press('/')">÷</button>
+
+<button onclick="press('7')">7</button>
+<button onclick="press('8')">8</button>
+<button onclick="press('9')">9</button>
+<button class="operator" onclick="press('*')">×</button>
+
+<button onclick="press('4')">4</button>
+<button onclick="press('5')">5</button>
+<button onclick="press('6')">6</button>
+<button class="operator" onclick="press('-')">−</button>
+
+<button onclick="press('1')">1</button>
+<button onclick="press('2')">2</button>
+<button onclick="press('3')">3</button>
+<button class="operator" onclick="press('+')">+</button>
+
+<button onclick="press('+/-')">+/-</button>
+<button onclick="press('0')">0</button>
+<button onclick="press('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+</div>
+</div>
+<script>
+const display = document.getElementById("display");
+let expression = "";
+
+function press(value) {
+    if (value === "+/-") {
+        if (!expression) return;
+        expression = expression.startsWith("-")
+            ? expression.slice(1) : "-" + expression;
+    } else if (value === "%") {
+        try {
+            expression = String(Function('"use strict";return (' + expression + ')')() / 100);
+        } catch { return; }
+    } else {
+        expression += value;
+    }
+    display.value = expression || "0";
+}
+
+function clearDisplay() {
+    expression = "";
+    display.value = "0";
+}
+
+function del() {
+    expression = expression.slice(0, -1);
+    display.value = expression || "0";
+}
+
+function calculate() {
+    try {
+        if (!expression) return;
+        if (!/^[0-9+\-*/.() ]+$/.test(expression)) throw Error();
+        let result = Function('"use strict";return (' + expression + ')')();
+        if (!Number.isFinite(result)) throw Error();
+        expression = String(Number(result.toFixed(10)));
+        display.value = expression;
+    } catch {
+        display.value = "Error";
+        expression = "";
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+    const key = event.key;
+
+    if (key >= "0" && key <= "9") {
+        press(key);
+    } 
+    else if (["+", "-", "*", "/", "."].includes(key)) {
+        press(key);
+    } 
+    else if (key === "Enter" || key === "=") {
+        event.preventDefault();
+        calculate();
+    } 
+    else if (key === "Backspace") {
+        del();
+    } 
+    else if (key === "Escape") {
+        clearDisplay();
+    } 
+    else if (key === "%") {
+        press("%");
+    }
+});
+
+</script>
+</body>
+</html>
